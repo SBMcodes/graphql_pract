@@ -44,6 +44,31 @@ const resolvers = {
       return db.games.find((a) => (a.id = parent.game_id));
     },
   },
+  Mutation: {
+    deleteGame(_, args) {
+      db.games = db.games.filter((g) => g.id !== args.id);
+      return db.games;
+    },
+    addGame(_, args) {
+      let game = {
+        ...args.game,
+        id: Math.floor(Math.random() * 10000).toString(),
+      };
+
+      db.games.push(game);
+      return game;
+    },
+    updateGame(_, args) {
+      db.games = db.games.map((g) => {
+        if (g.id === args.id) {
+          return { ...g, ...args.edits };
+        }
+        return g;
+      });
+
+      return db.games.find((g) => g.id === args.id);
+    },
+  },
 };
 
 const server = new ApolloServer({
@@ -71,4 +96,54 @@ console.log(url);
 
 // {
 //   "id": "4"
+// }
+
+// query ReviewQuery($id: ID!) {
+//   review(id: $id) {
+//     id,
+//     content,
+//     author {
+//       id,
+//       name
+//     },
+//     game {
+//       id,
+//       title,
+//       reviews {
+//         id,
+//         rating
+//       }
+//     }
+//   }
+// }
+
+// mutation AddMutation($game: AddGameInput!){
+//   addGame(game: $game) {
+//     id,
+//     title,
+//     platform
+//   }
+// }
+
+// Mutation Variable
+// {
+//   "game":{
+//     "title":"GTA 6",
+//     "platform":["PS5"]
+//   },
+// }
+
+// mutation UpdateMutation($id:ID!,$edits: EditGameInput!){
+//   updateGame(id:$id,edits:$edits) {
+//     id,
+//     title,
+//     platform
+//   }
+// }
+
+// {
+//   "id":3,
+//   "edits":{
+//     "title":"Elden King"
+//   },
 // }
